@@ -389,12 +389,13 @@ struct LCAppBanner : View {
 
     
     func copyLaunchUrl() {
+        let scheme = UserDefaults.lcAppUrlScheme() ?? "livecontainer"
         if let fn = model.uiSelectedContainer?.folderName {
-            UIPasteboard.general.string = "livecontainer://livecontainer-launch?bundle-name=\(appInfo.relativeBundlePath!)&container-folder-name=\(fn)"
+            UIPasteboard.general.string = "\(scheme)://livecontainer-launch?bundle-name=\(appInfo.relativeBundlePath!)&container-folder-name=\(fn)"
         } else {
-            UIPasteboard.general.string = "livecontainer://livecontainer-launch?bundle-name=\(appInfo.relativeBundlePath!)"
+            UIPasteboard.general.string = "\(scheme)://livecontainer-launch?bundle-name=\(appInfo.relativeBundlePath!)"
         }
-        
+
     }
     
     func openSafariViewToCreateAppClip() async {
