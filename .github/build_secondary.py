@@ -57,6 +57,26 @@ def set_first_url_scheme(info: dict, scheme: str) -> None:
     info["CFBundleURLTypes"] = [first]
 
 
+def set_grey_icon(info: dict) -> None:
+    info["CFBundleIconName"] = "AppIconGrey"
+    for key, files in (
+        ("CFBundleIcons", ["AppIconGrey60x60"]),
+        ("CFBundleIcons~ipad", ["AppIconGrey60x60", "AppIconGrey76x76"]),
+    ):
+        primary = info.get(key, {}).get("CFBundlePrimaryIcon")
+        if not isinstance(primary, dict):
+            continue
+        if "CFBundleIconName" in primary:
+            primary["CFBundleIconName"] = "AppIconGrey"
+        icon_files = list(primary.get("CFBundleIconFiles") or [])
+        for index, name in enumerate(files):
+            if index < len(icon_files):
+                icon_files[index] = name
+            else:
+                icon_files.append(name)
+        primary["CFBundleIconFiles"] = icon_files
+
+
 def package_variant(source_app: Path, variant: str) -> Path:
     scheme = variant.lower()
     work = Path(f"secondary-{scheme}")
@@ -79,7 +99,7 @@ def package_variant(source_app: Path, variant: str) -> Path:
     info["CFBundleName"] = variant
     info["CFBundleIdentifier"] = f"com.kdt.{variant}"
     info["CFBundleExecutable"] = variant
-    info["CFBundleIconName"] = "AppIconGrey"
+    set_grey_icon(info)
     set_first_url_scheme(info, scheme)
     info.pop("UTExportedTypeDeclarations", None)
     info.pop("INIntentsSupported", None)
@@ -89,6 +109,7 @@ def package_variant(source_app: Path, variant: str) -> Path:
     # instances do not carry the built-in SideStore or app extensions.
     for relative in (
         "PlugIns",
+        "Frameworks/SideStoreSupport.framework",
         "Frameworks/SideStore.framework",
         "Frameworks/SideStoreApp.framework",
         "Intents.intentdefinition",
