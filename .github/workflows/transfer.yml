@@ -1,0 +1,24 @@
+name: Collect LiveContainer2/3 IPAs
+on: push
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46042768984
+          github-token: ${{ github.token }}
+          pattern: LiveContainer[23].ipa
+          merge-multiple: true
+          path: out
+      - run: |
+          ls -la out
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add out
+          git commit -m "Add LiveContainer2/3 IPAs from run 46042768984"
+          git push origin HEAD:ipa-transfer
